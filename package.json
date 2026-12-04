@@ -1,0 +1,12 @@
+{
+  "name": "agency-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgencyFlow CRM - Express + PostgreSQL + React",
+  "scripts": {
+    "dev": "node dev.js dev",
+    "start": "node dev.js start",
+    "db:setup": "npm --prefix backend run db:setup",
+    "build": "npm --prefix frontend run build"
+  }
+}
