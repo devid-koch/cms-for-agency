@@ -22,7 +22,7 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const valid = bcrypt.compareSync(String(password), user.password_hash);
+    const valid = bcrypt.compareSync(String(password).trim(), user.password_hash);
     if (!valid) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }

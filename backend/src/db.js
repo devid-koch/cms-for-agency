@@ -21,9 +21,24 @@ function getPgConfig(rawUrl) {
   };
 }
 
-const pool = new Pool(getPgConfig(process.env.DATABASE_URL));
+const pool = new Pool({
+  ...getPgConfig(process.env.DATABASE_URL),
+  max: 5
+});
+
+let initPromise = null;
 
 async function initDb() {
+  if (!initPromise) {
+    initPromise = runInit().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+
+async function runInit() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,

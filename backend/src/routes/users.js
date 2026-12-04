@@ -36,7 +36,8 @@ router.post('/', requireAdmin, async (req, res, next) => {
     if (!['admin', 'sales'].includes(role)) {
       return res.status(400).json({ error: 'Role must be admin or sales' });
     }
-    if (String(password).length < 6) {
+    const cleanPassword = String(password).trim();
+    if (cleanPassword.length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters' });
     }
 
@@ -48,7 +49,7 @@ router.post('/', requireAdmin, async (req, res, next) => {
       return res.status(409).json({ error: 'A user with this email already exists' });
     }
 
-    const hash = bcrypt.hashSync(String(password), 10);
+    const hash = bcrypt.hashSync(cleanPassword, 10);
     const { rows } = await pool.query(
       `INSERT INTO users (name, email, password_hash, role, phone)
        VALUES ($1, $2, $3, $4, $5)
@@ -84,8 +85,8 @@ router.patch('/:id', requireAdmin, async (req, res, next) => {
     const nextPhone = phone !== undefined ? String(phone).trim() : existing.phone;
     const nextActive = active !== undefined ? Boolean(active) : existing.active;
     const nextHash =
-      password && String(password).length >= 6
-        ? bcrypt.hashSync(String(password), 10)
+      password && String(password).trim().length >= 6
+        ? bcrypt.hashSync(String(password).trim(), 10)
         : existing.password_hash;
 
     const { rows } = await pool.query(

@@ -1,4 +1,17 @@
 const TOKEN_KEY = 'agency_crm_token';
+const rawApiUrl = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_BACKEND_URL ||
+  ''
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+const API_BASE = rawApiUrl
+  ? rawApiUrl.endsWith('/api')
+    ? rawApiUrl
+    : `${rawApiUrl}/api`
+  : '/api';
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -19,7 +32,7 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers
   });

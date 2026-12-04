@@ -1,9 +1,20 @@
 import { useState } from 'react';
-import { UserPlus, ShieldCheck, PhoneCall, CheckCircle2, XCircle, X } from 'lucide-react';
+import {
+  UserPlus,
+  ShieldCheck,
+  PhoneCall,
+  CheckCircle2,
+  XCircle,
+  X,
+  Eye,
+  EyeOff,
+  KeyRound
+} from 'lucide-react';
 import { api } from '../api';
 
 export default function TeamView({ users, onRefresh }) {
   const [showModal, setShowModal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -14,6 +25,11 @@ export default function TeamView({ users, onRefresh }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [resetSaving, setResetSaving] = useState(false);
+
   async function handleCreate(e) {
     e.preventDefault();
     setError('');
@@ -21,6 +37,7 @@ export default function TeamView({ users, onRefresh }) {
     try {
       await api.createUser(form);
       setForm({ name: '', email: '', password: '', role: 'sales', phone: '' });
+      setShowPassword(false);
       setShowModal(false);
       onRefresh();
     } catch (err) {
@@ -36,6 +53,23 @@ export default function TeamView({ users, onRefresh }) {
       onRefresh();
     } catch (err) {
       alert(err.message);
+    }
+  }
+
+  async function handleResetPassword(e) {
+    e.preventDefault();
+    if (!resetTarget) return;
+    setResetError('');
+    setResetSaving(true);
+    try {
+      await api.updateUser(resetTarget.id, { password: resetPassword });
+      setResetTarget(null);
+      setResetPassword('');
+      onRefresh();
+    } catch (err) {
+      setResetError(err.message || 'Failed to reset password');
+    } finally {
+      setResetSaving(false);
     }
   }
 
@@ -120,18 +154,33 @@ export default function TeamView({ users, onRefresh }) {
                 )}
                 {member.active ? 'Active' : 'Inactive'}
               </span>
-              <button
-                type="button"
-                onClick={() => toggleActive(member)}
-                className="text-[#68635B] hover:text-[#C84B31] font-semibold cursor-pointer"
-              >
-                {member.active ? 'Deactivate' : 'Activate'}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetTarget(member);
+                    setResetPassword('');
+                    setResetError('');
+                  }}
+                  className="inline-flex items-center gap-1 text-[#68635B] hover:text-[#171614] font-medium cursor-pointer"
+                >
+                  <KeyRound className="w-3 h-3" />
+                  Reset PW
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleActive(member)}
+                  className="text-[#68635B] hover:text-[#C84B31] font-semibold cursor-pointer"
+                >
+                  {member.active ? 'Deactivate' : 'Activate'}
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
 
+      {/* Create Team Member Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#171614]/45 backdrop-blur-[2px] p-0 sm:p-4">
           <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E6E2D8] w-full max-w-md overflow-hidden">
@@ -200,15 +249,25 @@ export default function TeamView({ users, onRefresh }) {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#68635B] mb-1">Password *</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    placeholder="Min 6 chars"
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#E6E2D8] rounded-lg"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      placeholder="Min 6 chars"
+                      className="w-full pl-3 pr-9 py-2 text-sm bg-[#FBF9F5] border border-[#E6E2D8] rounded-lg"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#989287] hover:text-[#171614] cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -226,6 +285,66 @@ export default function TeamView({ users, onRefresh }) {
                   className="px-4 py-2 text-xs font-semibold text-white bg-[#C84B31] hover:bg-[#AD3D25] disabled:opacity-60 rounded-lg cursor-pointer"
                 >
                   {saving ? 'Creating...' : 'Create Account'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Password Modal */}
+      {resetTarget && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#171614]/45 backdrop-blur-[2px] p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E6E2D8] w-full max-w-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E6E2D8] bg-[#FBF9F5] flex items-center justify-between">
+              <h3 className="font-display text-xl text-[#171614]">Reset Password</h3>
+              <button
+                type="button"
+                onClick={() => setResetTarget(null)}
+                className="p-1 rounded-lg text-[#989287] hover:text-[#171614] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleResetPassword} className="p-6 space-y-4">
+              <p className="text-xs text-[#68635B]">
+                Set a new password for <strong className="text-[#171614]">{resetTarget.name}</strong> ({resetTarget.email}).
+              </p>
+
+              {resetError && (
+                <div className="p-3 rounded-lg bg-[#C84B31]/10 border border-[#C84B31]/30 text-[#C84B31] text-xs">
+                  {resetError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-[#68635B] mb-1">New Password *</label>
+                <input
+                  type="text"
+                  required
+                  minLength={6}
+                  value={resetPassword}
+                  onChange={(e) => setResetPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#E6E2D8] rounded-lg"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setResetTarget(null)}
+                  className="px-4 py-2 text-xs font-medium text-[#68635B] hover:bg-[#F7F5F0] rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetSaving}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#C84B31] hover:bg-[#AD3D25] disabled:opacity-60 rounded-lg cursor-pointer"
+                >
+                  {resetSaving ? 'Saving...' : 'Update Password'}
                 </button>
               </div>
             </form>
