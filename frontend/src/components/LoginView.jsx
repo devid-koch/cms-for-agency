@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, Mail, ArrowRight, ShieldCheck, PhoneCall, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { api } from '../api';
 
 export default function LoginView({ onSuccess }) {
@@ -21,17 +21,6 @@ export default function LoginView({ onSuccess }) {
     } finally {
       setLoading(false);
     }
-  }
-
-  function fillDemo(role) {
-    if (role === 'admin') {
-      setEmail('admin@agency.com');
-      setPassword('admin123');
-    } else {
-      setEmail('sales@agency.com');
-      setPassword('sales123');
-    }
-    setError('');
   }
 
   return (
@@ -145,30 +134,6 @@ export default function LoginView({ onSuccess }) {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
-
-          <div className="mt-8 pt-6 border-t border-[#E6E2D8]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#989287] mb-3">
-              Demo Credentials
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => fillDemo('admin')}
-                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E6E2D8] hover:border-[#171614] text-xs font-medium text-[#171614] transition-colors cursor-pointer"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C84B31]" />
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('sales')}
-                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E6E2D8] hover:border-[#171614] text-xs font-medium text-[#171614] transition-colors cursor-pointer"
-              >
-                <PhoneCall className="w-3.5 h-3.5 text-[#1F6E58]" />
-                Caller / Sales
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
